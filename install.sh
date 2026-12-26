@@ -34,19 +34,19 @@ elif [ -f "$SRC/resources/app/src/icon.png" ]; then
   ICON_SRC="$SRC/resources/app/src/icon.png"
 fi
 if [ -n "$ICON_SRC" ]; then
-  cp "$ICON_SRC" "$HOME/.local/share/icons/hicolor/256x256/apps/muse.png"
+  cp "$ICON_SRC" "$HOME/.local/share/icons/hicolor/256x256/apps/muse-linux.png"
 fi
 
-cat > "$HOME/.local/share/applications/muse.desktop" <<EOF
+cat > "$HOME/.local/share/applications/muse-linux.desktop" <<EOF
 [Desktop Entry]
 Name=Muse
 Comment=Muse - personal AI assistant (unofficial Linux port)
 Exec=$DEST/Muse --ozone-platform-hint=auto %U
-Icon=muse
+Icon=muse-linux
 Terminal=false
 Type=Application
 Categories=Productivity;Utility;
-StartupWMClass=Muse
+StartupWMClass=muse-linux
 MimeType=x-scheme-handler/hatch;x-scheme-handler/endo-window;x-scheme-handler/muse;
 EOF
 
@@ -56,7 +56,7 @@ command -v update-desktop-database >/dev/null 2>&1 && \
   update-desktop-database "$HOME/.local/share/applications" || true
 if command -v xdg-mime >/dev/null 2>&1; then
   for scheme in hatch endo-window muse; do
-    xdg-mime default muse.desktop "x-scheme-handler/$scheme" || true
+    xdg-mime default muse-linux.desktop "x-scheme-handler/$scheme" || true
   done
 fi
 
