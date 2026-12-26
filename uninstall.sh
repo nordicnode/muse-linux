@@ -5,6 +5,9 @@
 set -e
 
 rm -rf "$HOME/.local/share/muse-linux"
+rm -f "$HOME/.local/share/applications/muse-linux.desktop"
+rm -f "$HOME/.local/share/icons/hicolor/256x256/apps/muse-linux.png"
+# Older versions installed these names; clean them up too.
 rm -f "$HOME/.local/share/applications/muse.desktop"
 rm -f "$HOME/.local/share/icons/hicolor/256x256/apps/muse.png"
 
@@ -16,6 +19,9 @@ if [ -f "$MIMEAPPS" ]; then
     -e '/^x-scheme-handler\/hatch=muse\.desktop$/d' \
     -e '/^x-scheme-handler\/endo-window=muse\.desktop$/d' \
     -e '/^x-scheme-handler\/muse=muse\.desktop$/d' \
+    -e '/^x-scheme-handler\/hatch=muse-linux\.desktop$/d' \
+    -e '/^x-scheme-handler\/endo-window=muse-linux\.desktop$/d' \
+    -e '/^x-scheme-handler\/muse=muse-linux\.desktop$/d' \
     "$MIMEAPPS"
 fi
 

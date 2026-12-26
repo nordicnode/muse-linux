@@ -742,19 +742,36 @@ function buildTray() {
 // one block per scheme) and registers nothing anyway. So on Linux
 // we only attempt it when a desktop entry exists; install.sh
 // registers the schemes properly via xdg-mime when it installs one.
-function hasDesktopEntry() {
+function desktopEntryDirs() {
   const dirs = [];
   if (process.env.XDG_DATA_HOME) dirs.push(process.env.XDG_DATA_HOME);
   if (process.env.HOME) dirs.push(path.join(process.env.HOME, '.local', 'share'));
   if (process.env.XDG_DATA_DIRS) dirs.push(...process.env.XDG_DATA_DIRS.split(':').filter(Boolean));
   dirs.push('/usr/local/share', '/usr/share');
-  return dirs.some((d) =>
-    ['muse.desktop', 'Muse.desktop', 'muse-linux.desktop'].some((f) =>
-      fs.existsSync(path.join(d, 'applications', f)),
-    ),
-  );
+  return dirs;
 }
-if (process.platform !== 'linux' || hasDesktopEntry()) {
+
+// Electron derives the Wayland xdg-shell app_id and the X11 WM_CLASS
+// from the desktop name, and GNOME/KDE only match a window to its
+// launcher entry when that name equals the installed .desktop file's
+// base name. Without setDesktopName() the app_id falls back to "muse",
+// while the AppImage/.deb install muse-linux.desktop, so the dock
+// shows a generic icon.
+const DESKTOP_ENTRY_NAMES = ['muse-linux.desktop', 'muse.desktop', 'Muse.desktop'];
+function findDesktopEntry() {
+  for (const d of desktopEntryDirs()) {
+    for (const f of DESKTOP_ENTRY_NAMES) {
+      if (fs.existsSync(path.join(d, 'applications', f))) return f;
+    }
+  }
+  return null;
+}
+const desktopEntry = findDesktopEntry();
+if (process.platform === 'linux' && desktopEntry) {
+  app.setDesktopName(desktopEntry);
+}
+
+if (process.platform !== 'linux' || desktopEntry) {
   for (const scheme of ['hatch', 'endo-window', 'muse']) {
     try {
       app.setAsDefaultProtocolClient(scheme);
